@@ -5,7 +5,6 @@ const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 module.exports.index=(async(req,res)=>{
     const allListing= await Listing.find({});
-    // console.log(allListing);
     res.render("listing/index.ejs", { allListing });
 });
 
@@ -17,25 +16,13 @@ module.exports.renderNewform=(req,res)=>{
 module.exports.showListing=async(req,res)=>{
 
     let {id}=req.params;
-    // const listing= await Listing.findById(id).populate("reviews").populate("owner");
-    const listing = await Listing.findById(id)
-  .populate({
-    path: "reviews", // populate reviews
-    populate: {
-      path: "user", // inside reviews, populate user
-      select: "username" // only bring user name (not password/email/etc.)
-    }
-  })
-  .populate("owner");
-
-  console.log(listing);
-  console.log(listing.reviews[0].user);
+    const listing= await Listing.findById(id).populate("reviews").populate("owner");
     if(!listing){
         req.flash("error", "Listing you requested for does not exist!");
         res.redirect("/listings");
 
     }
-    // console.log(listing);
+    console.log(listing);
     res.render("listing/show.ejs",{listing});
 };
 
@@ -53,25 +40,19 @@ let response= await geocodingClient.forwardGeocode({
     newListing.image={ url , filename}
     newListing.geometry=response.body.features[0].geometry;
     let savedListing= await newListing.save();
-    // console.log(savedListing)
+    console.log(savedListing)
     req.flash("success", "New Listing Created!");
     res.redirect("/listings");    
     
 };
 module.exports.renderEditform=async (req,res)=>{
     let {id}=req.params;
-    // const listing= await Listing.findById(id);
-    const listing = await Listing.findById(id)
-        .populate({
-            path: "reviews",
-            populate: { path: "user", select: "name email" } // only fetch name & email
-        });
+    const listing= await Listing.findById(id);
     if(!listing){
         req.flash("error", "Listing you requested for does not exist!");
         res.redirect("/listings");
 
     }
-    console.log(listing);
     let originalImageurl=listing.image.url;
     originalImageurl=originalImageurl.replace("/upload","/upload/h_300,w_300");
     res.render("listing/edit.ejs",{listing, originalImageurl});
@@ -94,7 +75,8 @@ module.exports.updateListing=async(req,res)=>{
 module.exports.deleteListing=async(req,res)=>{
     let {id}=req.params;
     let deletedlisting= await Listing.findByIdAndDelete(id);
-    // console.log(deletedlisting);
+    console.log(deletedlisting);
       req.flash("success", "Listing Deleted!");
     res.redirect("/listings");
 };
+
